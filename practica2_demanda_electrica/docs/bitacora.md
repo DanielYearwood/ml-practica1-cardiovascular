@@ -7,7 +7,7 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | Fase | Contenido | Issue | Estado |
 |------|-----------|-------|--------|
 | 1 | Estructura y entorno | #21 | En curso |
-| 2 | Análisis exploratorio de la demanda | #22 | Pendiente |
+| 2 | Análisis exploratorio de la demanda | #22 | Completada |
 | 3 | Preprocesado de las series | #23 | Pendiente |
 | 4 | Selección de variables | #24 | Pendiente |
 | 5 | Modelos base | #25 | Pendiente |
@@ -23,3 +23,18 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 - Usamos el mismo repositorio que en la práctica 1, con el proyecto en otra carpeta.
 - Entorno propio (`requirements.txt`, Python 3.11) con `skforecast` 0.18 y `lightgbm`, con las versiones del requirements de clase.
 - Semilla, rutas, serie objetivo y horizonte en `src/config.py`.
+
+### Fase 2: análisis exploratorio de la demanda (#22)
+
+Notebook `notebooks/01_analisis_exploratorio.ipynb`. Las figuras y tablas están en `results/`.
+
+- **Fechas.** La serie horaria está completa, sin horas repetidas ni perdidas. Los días de 23 y 25 horas son los cambios de hora.
+- **Paso a diaria.** Usamos la media de cada día, porque la demanda es potencia media (MW). Hay 6 días a los que les faltan 17 horas (de 4:00 a 20:00) y los dejamos como hueco: 5 caen en el entrenamiento y 1 en el test.
+- **Test.** Reservamos las últimas 14 semanas, como en el notebook III del Tema 3 (`N_TEST` en `src/config.py`). La estacionalidad semanal y la autocorrelación las analizamos solo con el entrenamiento.
+- **Otros datos.** `pvpc` empieza el 01/06/2021, `gen_fuel_gas` está casi vacía y hay algunos valores negativos de generación.
+- **Tendencia.** La media anual baja un 2,7 % en 2022 y un 2,5 % en 2023.
+- **Estacionalidad anual.** Tiene picos en enero y julio y valles en primavera y otoño. Agosto queda por debajo de julio.
+- **Estacionalidad semanal.** Es muy fuerte: el sábado baja un 10 % y el domingo un 16 % respecto a los laborables. La ACF es máxima en el retardo 7 (0,79), así que usamos m = 7.
+- **Festivos y días atípicos.** Los festivos nacionales entre semana bajan la demanda alrededor de un 17 %, y también bajan la Navidad, la Semana Santa y los puentes. Los picos por arriba vienen del frío (Filomena) y de las olas de calor.
+- **Estacionariedad.** El test ADF rechaza la raíz unitaria.
+- **Para las siguientes fases.** Variables de calendario como exógenas y al menos 7 retardos de la demanda. Al imputar los huecos hay que tener cuidado con los domingos: interpolar entre el sábado y el lunes los sobreestima.

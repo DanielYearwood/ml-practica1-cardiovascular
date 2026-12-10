@@ -18,3 +18,6 @@ STEPS = 7
 
 # Estacionalidad semanal, para el naïve estacional y el MASE
 PERIODO = 7
+
+# Tamaño del test (días): las últimas 14 semanas, como en el notebook III del Tema 3
+N_TEST = 14 * 7

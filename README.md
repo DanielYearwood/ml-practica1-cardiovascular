@@ -2,6 +2,8 @@
 
 Máster Universitario en Inteligencia Artificial, Universidad de Murcia. Curso 2026/2027.
 
+La práctica 2 (predicción de la demanda eléctrica) está en la carpeta `practica2_demanda_electrica/`.
+
 ## Autores
 
 - Daniel Alexander Yearwood Agames — dalexander.yearwood@um.es

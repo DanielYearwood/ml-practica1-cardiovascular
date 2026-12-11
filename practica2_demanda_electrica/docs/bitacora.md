@@ -6,9 +6,9 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 
 | Fase | Contenido | Issue | Estado |
 |------|-----------|-------|--------|
-| 1 | Estructura y entorno | #21 | En curso |
+| 1 | Estructura y entorno | #21 | Completada |
 | 2 | Análisis exploratorio de la demanda | #22 | Completada |
-| 3 | Preprocesado de las series | #23 | Pendiente |
+| 3 | Preprocesado de las series | #23 | Completada |
 | 4 | Selección de variables | #24 | Pendiente |
 | 5 | Modelos base | #25 | Pendiente |
 | 6 | Modelos de árboles | #26 | Pendiente |
@@ -38,3 +38,15 @@ Notebook `notebooks/01_analisis_exploratorio.ipynb`. Las figuras y tablas están
 - **Festivos y días atípicos.** Los festivos nacionales entre semana bajan la demanda alrededor de un 17 %, y también bajan la Navidad, la Semana Santa y los puentes. Los picos por arriba vienen del frío (Filomena) y de las olas de calor.
 - **Estacionariedad.** El test ADF rechaza la raíz unitaria.
 - **Para las siguientes fases.** Variables de calendario como exógenas y al menos 7 retardos de la demanda. Al imputar los huecos hay que tener cuidado con los domingos: interpolar entre el sábado y el lunes los sobreestima.
+
+### Fase 3: preprocesado de las series (#23)
+
+Notebook `notebooks/02_preprocesado.ipynb`. El código está en `src/preprocesado.py` y los siguientes notebooks lo usan con `preparar_datos()`.
+
+- **Paso a diario.** Media de cada día en todas las columnas del fichero horario. Si a un día le falta alguna hora, queda como hueco.
+- **Columnas descartadas.** `pvpc` (sin datos hasta el 01/06/2021, 151 días) y `gen_fuel_gas` (1.085 nulos de 1.095).
+- **Generación negativa.** Son pocos valores y pequeños (`gen_carbón` y `gen_hidroeólica`). Los ponemos a 0.
+- **Partición.** Primero dividimos (test con las últimas 14 semanas) y después imputamos, como en el notebook III.
+- **Imputación.** Comparamos cuatro técnicas quitando 60 días conocidos del entrenamiento. La mejor es la media del mismo día de la semana anterior y la siguiente (MAE de unos 1.030 MW, frente a 1.190 de la lineal, que en los domingos sube a casi 3.000). En el test solo usamos la semana anterior, porque al predecir no se conoce el futuro.
+- **Días para evaluar.** Los 6 días imputados de la demanda no se usan para evaluar (`dias_observados`).
+- **Atípicos.** No los quitamos: festivos, Filomena y olas de calor son demanda real.

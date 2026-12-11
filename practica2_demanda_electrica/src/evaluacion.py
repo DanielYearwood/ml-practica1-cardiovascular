@@ -57,6 +57,20 @@ def backtesting_modelo(forecaster, y, cv, exog=None, **kwargs):
     return predicciones
 
 
+def particion_test(n_train, window_size=None):
+    """Test una sola vez: el modelo se entrena con todo el entrenamiento y el origen
+    de predicción avanza un día cada vez (solo horizontes completos)."""
+    return TimeSeriesFold(steps=STEPS,
+                          initial_train_size=n_train,
+                          window_size=window_size,
+                          fold_stride=1,
+                          refit=False,
+                          fixed_train_size=False,
+                          gap=0,
+                          allow_incomplete_fold=False,
+                          verbose=False)
+
+
 def errores_por_paso(predicciones, y, dias_observados, metrica=mean_absolute_error):
     """Error de cada paso del horizonte (solo con los días con dato real)."""
     df = predicciones.copy()

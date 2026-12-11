@@ -32,11 +32,13 @@ practica2_demanda_electrica/
 │   └── bitacora.md    # Evolución del proyecto y decisiones de diseño
 ├── notebooks/
 │   ├── 01_analisis_exploratorio.ipynb
-│   └── 02_preprocesado.ipynb
+│   ├── 02_preprocesado.ipynb
+│   └── 04_modelos_base.ipynb
 ├── results/           # Figuras y tablas generadas
 ├── src/
 │   ├── config.py        # Rutas, semilla y parámetros comunes
-│   └── preprocesado.py  # Paso a diario, limpieza, partición e imputación
+│   ├── preprocesado.py  # Paso a diario, limpieza, partición e imputación
+│   └── evaluacion.py    # Medidas de error y backtesting
 ├── requirements.txt
 └── README.md
 ```

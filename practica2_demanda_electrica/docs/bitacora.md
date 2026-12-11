@@ -10,7 +10,7 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | 2 | Análisis exploratorio de la demanda | #22 | Completada |
 | 3 | Preprocesado de las series | #23 | Completada |
 | 4 | Selección de variables | #24 | Pendiente |
-| 5 | Modelos base | #25 | Pendiente |
+| 5 | Modelos base | #25 | Completada |
 | 6 | Modelos de árboles | #26 | Pendiente |
 | 7 | Evaluación y ajuste de hiperparámetros | #27 | Pendiente |
 | 8 | Comparación y conclusiones | #28 | Pendiente |
@@ -50,3 +50,13 @@ Notebook `notebooks/02_preprocesado.ipynb`. El código está en `src/preprocesad
 - **Imputación.** Comparamos cuatro técnicas quitando 60 días conocidos del entrenamiento. La mejor es la media del mismo día de la semana anterior y la siguiente (MAE de unos 1.030 MW, frente a 1.190 de la lineal, que en los domingos sube a casi 3.000). En el test solo usamos la semana anterior, porque al predecir no se conoce el futuro.
 - **Días para evaluar.** Los 6 días imputados de la demanda no se usan para evaluar (`dias_observados`).
 - **Atípicos.** No los quitamos: festivos, Filomena y olas de calor son demanda real.
+
+### Fase 5: modelos base (#25)
+
+Notebook `notebooks/04_modelos_base.ipynb`. Las medidas de error y el backtesting están en `src/evaluacion.py`, para usarlos también con el resto de modelos.
+
+- **Medidas.** ME, MAE, RMSE y MASE con m = 7, como en clase, calculadas solo con los días con demanda medida.
+- **Validación cruzada.** Backtesting expansivo con `refit=True`, folds de 7 días y un año de entrenamiento inicial (91 folds).
+- **Modelos.** Naïve, naïve estacional y `Ridge` con 7 y 14 retardos, con estrategia recursiva y directa.
+- **Resultados.** El naïve estacional ya reduce mucho el error del naïve (MASE 1,05 frente a 1,63). El mejor modelo base es el `Ridge` directo con 14 retardos (MASE 0,93). Con 7 retardos no mejora al naïve estacional.
+- **Error por paso.** Los `Ridge` son mucho mejores al día siguiente (MASE 0,58), pero en los días 6 y 7 ya no mejoran al naïve estacional. Los festivos son los días con más error, porque solo con retardos no se pueden anticipar.

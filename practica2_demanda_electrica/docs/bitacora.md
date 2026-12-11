@@ -11,7 +11,7 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | 3 | Preprocesado de las series | #23 | Completada |
 | 4 | Selección de variables | #24 | Completada |
 | 5 | Modelos base | #25 | Completada |
-| 6 | Modelos de árboles | #26 | Pendiente |
+| 6 | Modelos de árboles | #26 | Completada |
 | 7 | Evaluación y ajuste de hiperparámetros | #27 | Pendiente |
 | 8 | Comparación y conclusiones | #28 | Pendiente |
 | 9 | Memoria, vídeo e informe de uso ético | #29 | Pendiente |
@@ -71,3 +71,14 @@ Notebook `notebooks/04_modelos_base.ipynb`. Las medidas de error y el backtestin
 - **Modelos.** Naïve, naïve estacional y `Ridge` con 7 y 14 retardos, con estrategia recursiva y directa.
 - **Resultados.** El naïve estacional ya reduce mucho el error del naïve (MASE 1,05 frente a 1,63). El mejor modelo base es el `Ridge` directo con 14 retardos (MASE 0,93). Con 7 retardos no mejora al naïve estacional.
 - **Error por paso.** Los `Ridge` son mucho mejores al día siguiente (MASE 0,58), pero en los días 6 y 7 ya no mejoran al naïve estacional. Los festivos son los días con más error, porque solo con retardos no se pueden anticipar.
+
+### Fase 6: modelos de árboles (#26)
+
+Notebook `notebooks/05_modelos_arboles.ipynb`.
+
+- **Modelo.** LightGBM con los parámetros del notebook I del tema 3 (`min_child_samples=5`) y `n_jobs=1`, que con tan pocos datos hace el backtesting varias veces más rápido. En Mac hay que instalar `libomp` (`brew install libomp`) para que funcione LightGBM.
+- **Cómo comparamos.** Con las variables del notebook 03 (7 retardos y calendario), la misma validación cruzada y el `Ridge` directo como referencia.
+- **Recursiva frente a directa.** Con LightGBM la recursiva es mejor (MASE 0,71 frente a 0,78), en todos los pasos del horizonte, sin sesgo y bastante más rápida. Al revés que con el `Ridge`, donde la directa era algo mejor.
+- **Variables.** Más retardos, medias móviles y diferenciar la serie empeoran el resultado, así que nos quedamos con las mismas variables.
+- **Frente al `Ridge`.** El `Ridge` directo sigue siendo algo mejor en conjunto (0,70) y en todos los pasos, sobre todo en los días especiales. Pero predice de más, cada vez más con el horizonte (unos −490 MW a 7 días), posiblemente por la bajada de la demanda. LightGBM recursivo casi no tiene sesgo y desde la segunda mitad de 2022 se equivoca menos que el `Ridge`.
+- **Para la evaluación.** Llevamos los dos candidatos al test: el `Ridge` directo y LightGBM recursivo, con 7 retardos y el calendario.

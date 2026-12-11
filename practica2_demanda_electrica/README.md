@@ -34,7 +34,8 @@ practica2_demanda_electrica/
 │   ├── 01_analisis_exploratorio.ipynb
 │   ├── 02_preprocesado.ipynb
 │   ├── 03_seleccion_variables.ipynb
-│   └── 04_modelos_base.ipynb
+│   ├── 04_modelos_base.ipynb
+│   └── 05_modelos_arboles.ipynb
 ├── results/           # Figuras y tablas generadas
 ├── src/
 │   ├── config.py        # Rutas, semilla y parámetros comunes

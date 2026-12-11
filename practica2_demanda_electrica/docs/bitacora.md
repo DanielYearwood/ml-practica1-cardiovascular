@@ -12,7 +12,7 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | 4 | Selección de variables | #24 | Completada |
 | 5 | Modelos base | #25 | Completada |
 | 6 | Modelos de árboles | #26 | Completada |
-| 7 | Evaluación y ajuste de hiperparámetros | #27 | Pendiente |
+| 7 | Evaluación y ajuste de hiperparámetros | #27 | Completada |
 | 8 | Comparación y conclusiones | #28 | Pendiente |
 | 9 | Memoria, vídeo e informe de uso ético | #29 | Pendiente |
 
@@ -82,3 +82,14 @@ Notebook `notebooks/05_modelos_arboles.ipynb`.
 - **Variables.** Más retardos, medias móviles y diferenciar la serie empeoran el resultado, así que nos quedamos con las mismas variables.
 - **Frente al `Ridge`.** El `Ridge` directo sigue siendo algo mejor en conjunto (0,70) y en todos los pasos, sobre todo en los días especiales. Pero predice de más, cada vez más con el horizonte (unos −490 MW a 7 días), posiblemente por la bajada de la demanda. LightGBM recursivo casi no tiene sesgo y desde la segunda mitad de 2022 se equivoca menos que el `Ridge`.
 - **Para la evaluación.** Llevamos los dos candidatos al test: el `Ridge` directo y LightGBM recursivo, con 7 retardos y el calendario.
+
+### Fase 7: ajuste de hiperparámetros y evaluación en test (#27)
+
+Notebook `notebooks/06_evaluacion.ipynb`.
+
+- **Ajuste.** Con la misma validación cruzada. Naïve estacional con 1 a 4 semanas, `Ridge` directo con búsqueda en rejilla (`alpha` y retardos) y LightGBM recursivo con búsqueda aleatoria de 30 combinaciones para 7 y 14 retardos.
+- **Resultados del ajuste.** El naïve estacional es mejor con una semana. En el `Ridge` la regularización casi no influye hasta `alpha` = 10 y 7 retardos siguen siendo los mejores. LightGBM mejora algo (MASE de 0,71 a 0,70) con 800 árboles de 7 hojas y `reg_lambda` = 10.
+- **Elección.** Los dos candidatos empatan en validación cruzada (0,696 y 0,697). Elegimos el `Ridge` directo, que es más sencillo y se equivoca menos en los días especiales.
+- **Test.** Se usa una sola vez: cada modelo se entrena con todo el entrenamiento (`refit=False`) y el origen avanza un día (92 orígenes, horizontes completos). MASE de 0,45 para el `Ridge`, 0,53 para LightGBM y 0,97 para el naïve estacional. A un día los dos modelos son iguales, pero LightGBM empeora más con el horizonte.
+- **Validación cruzada frente a test.** Los tres modelos tienen menos error en el test, también el naïve estacional, así que el otoño de 2023 parece un periodo más fácil. El orden de los modelos se mantiene.
+- **Modelo final.** El `Ridge` reentrenado con todos los datos predice la primera semana de 2024. Las predicciones del test quedan en `results/evaluacion_test_predicciones.csv` para la comparación.

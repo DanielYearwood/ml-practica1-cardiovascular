@@ -30,10 +30,13 @@ practica2_demanda_electrica/
 ├── data/              # Datos de REE (ree_horario.csv y ree_generacion_diaria.csv)
 ├── docs/
 │   └── bitacora.md    # Evolución del proyecto y decisiones de diseño
-├── notebooks/         # Notebooks de cada fase
+├── notebooks/
+│   ├── 01_analisis_exploratorio.ipynb
+│   └── 02_preprocesado.ipynb
 ├── results/           # Figuras y tablas generadas
 ├── src/
-│   └── config.py      # Rutas, semilla y parámetros comunes
+│   ├── config.py        # Rutas, semilla y parámetros comunes
+│   └── preprocesado.py  # Paso a diario, limpieza, partición e imputación
 ├── requirements.txt
 └── README.md
 ```

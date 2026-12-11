@@ -1,0 +1,6 @@
+,ME,MAE,RMSE,MASE,MAE especiales,MAE semana después,MAE normales
+Naïve estacional,2.806,1374.711,1898.47,1.053,2959.526,3697.528,1127.453
+Ridge directo (por defecto),-343.912,910.181,1204.868,0.697,1193.885,1274.288,868.889
+Ridge directo (ajustado),-346.356,909.491,1203.934,0.696,1192.095,1244.076,869.974
+LightGBM recursivo (por defecto),-1.144,922.711,1280.793,0.707,1750.303,1318.748,840.526
+LightGBM recursivo (ajustado),-126.783,909.642,1280.85,0.697,1821.172,1099.403,833.281

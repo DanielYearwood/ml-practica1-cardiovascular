@@ -9,7 +9,7 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | 1 | Estructura y entorno | #21 | Completada |
 | 2 | Análisis exploratorio de la demanda | #22 | Completada |
 | 3 | Preprocesado de las series | #23 | Completada |
-| 4 | Selección de variables | #24 | Pendiente |
+| 4 | Selección de variables | #24 | Completada |
 | 5 | Modelos base | #25 | Completada |
 | 6 | Modelos de árboles | #26 | Pendiente |
 | 7 | Evaluación y ajuste de hiperparámetros | #27 | Pendiente |
@@ -50,6 +50,17 @@ Notebook `notebooks/02_preprocesado.ipynb`. El código está en `src/preprocesad
 - **Imputación.** Comparamos cuatro técnicas quitando 60 días conocidos del entrenamiento. La mejor es la media del mismo día de la semana anterior y la siguiente (MAE de unos 1.030 MW, frente a 1.190 de la lineal, que en los domingos sube a casi 3.000). En el test solo usamos la semana anterior, porque al predecir no se conoce el futuro.
 - **Días para evaluar.** Los 6 días imputados de la demanda no se usan para evaluar (`dias_observados`).
 - **Atípicos.** No los quitamos: festivos, Filomena y olas de calor son demanda real.
+
+### Fase 4: selección de variables (#24)
+
+Notebook `notebooks/03_seleccion_variables.ipynb`. Las variables de calendario están en `src/variables.py` (`variables_calendario()` y `LAGS`), para usarlas en todos los modelos.
+
+- **Qué se conoce el día t.** Solo el calendario se conoce para los 7 días del horizonte, así que es lo único que entra como exógena. La demanda prevista y la programada son previsiones de REE que no llegan a 7 días. El precio y la generación solo se conocen hasta t.
+- **Cómo comparamos.** Con el `Ridge` directo del notebook 04 y la misma validación cruzada, añadiendo los bloques de variables de uno en uno. Además del MASE, miramos el error en los días especiales, en la semana siguiente y en los días normales.
+- **Calendario.** Día de la semana, festivos nacionales (puestos a mano), Semana Santa, puentes, Navidad, esos mismos días de hace una semana y el ciclo anual (senos y cosenos del día del año). Todos los bloques bajan el error. Los días especiales de hace 7 días son los que más ayudan, porque avisan de que el retardo de 7 días no fue un día normal.
+- **Retardos.** Con el calendario, 7 retardos funcionan mejor que 14, 21 o 28. Las medias móviles no aportan con un modelo lineal (las volveremos a probar con los árboles).
+- **Retardos de otras series.** Probados con `ForecasterDirectMultiVariate`. El precio y la generación no mejoran, y la demanda prevista mejora menos de un 1 %, así que las descartamos.
+- **Resultado.** El MASE en validación cruzada baja de 0,93 a 0,70, y el modelo mejora al naïve estacional en los 7 pasos del horizonte. Los días especiales siguen siendo los de más error y el modelo predice algo de más (ME de unos −340 MW).
 
 ### Fase 5: modelos base (#25)
 

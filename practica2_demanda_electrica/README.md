@@ -33,11 +33,14 @@ practica2_demanda_electrica/
 ├── notebooks/
 │   ├── 01_analisis_exploratorio.ipynb
 │   ├── 02_preprocesado.ipynb
-│   └── 04_modelos_base.ipynb
+│   ├── 03_seleccion_variables.ipynb
+│   ├── 04_modelos_base.ipynb
+│   └── 05_modelos_arboles.ipynb
 ├── results/           # Figuras y tablas generadas
 ├── src/
 │   ├── config.py        # Rutas, semilla y parámetros comunes
 │   ├── preprocesado.py  # Paso a diario, limpieza, partición e imputación
+│   ├── variables.py     # Variables de calendario (festivos, días especiales, ciclo anual)
 │   └── evaluacion.py    # Medidas de error y backtesting
 ├── requirements.txt
 └── README.md

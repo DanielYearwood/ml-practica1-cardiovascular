@@ -9,9 +9,9 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | 1 | Estructura y entorno | #21 | Completada |
 | 2 | Análisis exploratorio de la demanda | #22 | Completada |
 | 3 | Preprocesado de las series | #23 | Completada |
-| 4 | Selección de variables | #24 | Pendiente |
+| 4 | Selección de variables | #24 | Completada |
 | 5 | Modelos base | #25 | Completada |
-| 6 | Modelos de árboles | #26 | Pendiente |
+| 6 | Modelos de árboles | #26 | Completada |
 | 7 | Evaluación y ajuste de hiperparámetros | #27 | Pendiente |
 | 8 | Comparación y conclusiones | #28 | Pendiente |
 | 9 | Memoria, vídeo e informe de uso ético | #29 | Pendiente |
@@ -51,6 +51,17 @@ Notebook `notebooks/02_preprocesado.ipynb`. El código está en `src/preprocesad
 - **Días para evaluar.** Los 6 días imputados de la demanda no se usan para evaluar (`dias_observados`).
 - **Atípicos.** No los quitamos: festivos, Filomena y olas de calor son demanda real.
 
+### Fase 4: selección de variables (#24)
+
+Notebook `notebooks/03_seleccion_variables.ipynb`. Las variables de calendario están en `src/variables.py` (`variables_calendario()` y `LAGS`), para usarlas en todos los modelos.
+
+- **Qué se conoce el día t.** Solo el calendario se conoce para los 7 días del horizonte, así que es lo único que entra como exógena. La demanda prevista y la programada son previsiones de REE que no llegan a 7 días. El precio y la generación solo se conocen hasta t.
+- **Cómo comparamos.** Con el `Ridge` directo del notebook 04 y la misma validación cruzada, añadiendo los bloques de variables de uno en uno. Además del MASE, miramos el error en los días especiales, en la semana siguiente y en los días normales.
+- **Calendario.** Día de la semana, festivos nacionales (puestos a mano), Semana Santa, puentes, Navidad, esos mismos días de hace una semana y el ciclo anual (senos y cosenos del día del año). Todos los bloques bajan el error. Los días especiales de hace 7 días son los que más ayudan, porque avisan de que el retardo de 7 días no fue un día normal.
+- **Retardos.** Con el calendario, 7 retardos funcionan mejor que 14, 21 o 28. Las medias móviles no aportan con un modelo lineal (las volveremos a probar con los árboles).
+- **Retardos de otras series.** Probados con `ForecasterDirectMultiVariate`. El precio y la generación no mejoran, y la demanda prevista mejora menos de un 1 %, así que las descartamos.
+- **Resultado.** El MASE en validación cruzada baja de 0,93 a 0,70, y el modelo mejora al naïve estacional en los 7 pasos del horizonte. Los días especiales siguen siendo los de más error y el modelo predice algo de más (ME de unos −340 MW).
+
 ### Fase 5: modelos base (#25)
 
 Notebook `notebooks/04_modelos_base.ipynb`. Las medidas de error y el backtesting están en `src/evaluacion.py`, para usarlos también con el resto de modelos.
@@ -60,3 +71,14 @@ Notebook `notebooks/04_modelos_base.ipynb`. Las medidas de error y el backtestin
 - **Modelos.** Naïve, naïve estacional y `Ridge` con 7 y 14 retardos, con estrategia recursiva y directa.
 - **Resultados.** El naïve estacional ya reduce mucho el error del naïve (MASE 1,05 frente a 1,63). El mejor modelo base es el `Ridge` directo con 14 retardos (MASE 0,93). Con 7 retardos no mejora al naïve estacional.
 - **Error por paso.** Los `Ridge` son mucho mejores al día siguiente (MASE 0,58), pero en los días 6 y 7 ya no mejoran al naïve estacional. Los festivos son los días con más error, porque solo con retardos no se pueden anticipar.
+
+### Fase 6: modelos de árboles (#26)
+
+Notebook `notebooks/05_modelos_arboles.ipynb`.
+
+- **Modelo.** LightGBM con los parámetros del notebook I del tema 3 (`min_child_samples=5`) y `n_jobs=1`, que con tan pocos datos hace el backtesting varias veces más rápido. En Mac hay que instalar `libomp` (`brew install libomp`) para que funcione LightGBM.
+- **Cómo comparamos.** Con las variables del notebook 03 (7 retardos y calendario), la misma validación cruzada y el `Ridge` directo como referencia.
+- **Recursiva frente a directa.** Con LightGBM la recursiva es mejor (MASE 0,71 frente a 0,78), en todos los pasos del horizonte, sin sesgo y bastante más rápida. Al revés que con el `Ridge`, donde la directa era algo mejor.
+- **Variables.** Más retardos, medias móviles y diferenciar la serie empeoran el resultado, así que nos quedamos con las mismas variables.
+- **Frente al `Ridge`.** El `Ridge` directo sigue siendo algo mejor en conjunto (0,70) y en todos los pasos, sobre todo en los días especiales. Pero predice de más, cada vez más con el horizonte (unos −490 MW a 7 días), posiblemente por la bajada de la demanda. LightGBM recursivo casi no tiene sesgo y desde la segunda mitad de 2022 se equivoca menos que el `Ridge`.
+- **Para la evaluación.** Llevamos los dos candidatos al test: el `Ridge` directo y LightGBM recursivo, con 7 retardos y el calendario.

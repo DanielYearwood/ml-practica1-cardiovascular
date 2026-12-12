@@ -1,0 +1,4 @@
+,MASE validación cruzada,MASE test,MAE test (MW),ME test (MW),MASE test a 1 día,MASE test a 7 días,MAE test días especiales (MW),Entrenar (s),Tamaño,Interpretabilidad
+Naïve estacional,1.0526252061033912,0.971,1268.576,72.545,0.9241428140423252,0.9735167135968712,3417.3,0.006843948364257812,Nada (guarda la última semana),Total (repite la semana anterior)
+Ridge directo,0.6964031577081055,0.451,588.779,-102.644,0.31753756989746873,0.5076949080758132,991.888,0.019023609161376954,189 coeficientes,Alta (coeficientes en MW)
+LightGBM recursivo,0.6965191405118027,0.534,697.159,76.424,0.3126912113457207,0.6334765290356316,1156.439,0.28539419174194336,"800 árboles, 5600 hojas",Baja (solo importancia de las variables)

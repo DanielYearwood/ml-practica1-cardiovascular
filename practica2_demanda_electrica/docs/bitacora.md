@@ -13,7 +13,7 @@ Registro de la evolución del planteamiento, las decisiones de diseño y los ava
 | 5 | Modelos base | #25 | Completada |
 | 6 | Modelos de árboles | #26 | Completada |
 | 7 | Evaluación y ajuste de hiperparámetros | #27 | Completada |
-| 8 | Comparación y conclusiones | #28 | Pendiente |
+| 8 | Comparación y conclusiones | #28 | Completada |
 | 9 | Memoria, vídeo e informe de uso ético | #29 | Pendiente |
 
 ## Registro
@@ -93,3 +93,15 @@ Notebook `notebooks/06_evaluacion.ipynb`.
 - **Test.** Se usa una sola vez: cada modelo se entrena con todo el entrenamiento (`refit=False`) y el origen avanza un día (92 orígenes, horizontes completos). MASE de 0,45 para el `Ridge`, 0,53 para LightGBM y 0,97 para el naïve estacional. A un día los dos modelos son iguales, pero LightGBM empeora más con el horizonte.
 - **Validación cruzada frente a test.** Los tres modelos tienen menos error en el test, también el naïve estacional, así que el otoño de 2023 parece un periodo más fácil. El orden de los modelos se mantiene.
 - **Modelo final.** El `Ridge` reentrenado con todos los datos predice la primera semana de 2024. Las predicciones del test quedan en `results/evaluacion_test_predicciones.csv` para la comparación.
+
+### Fase 8: comparación de modelos y conclusiones (#28)
+
+Notebook `notebooks/07_comparacion.ipynb`. Sigue la estructura de la comparación de la práctica 1.
+
+- **Rendimiento.** Tabla con los modelos de cada notebook en la validación cruzada: del naïve (MASE 1,63) al `Ridge` directo con calendario (0,70). El salto grande lo da el calendario, no el cambio de modelo. En el test, el `Ridge` se equivoca menos que LightGBM en 10 de las 14 semanas, y la semana más difícil es la de Navidad.
+- **Complejidad.** El `Ridge` directo tiene 189 coeficientes y LightGBM 800 árboles con 5.600 hojas. LightGBM tarda bastante más en entrenarse y en la validación cruzada, y tiene muchos más hiperparámetros.
+- **Interpretabilidad.** Los coeficientes del `Ridge` se pueden pasar a MW: un festivo baja la predicción unos 2.800-3.700 MW, y cada modelo se apoya en el último día conocido y en el mismo día de la semana anterior. De LightGBM solo tenemos la importancia de las variables.
+- **Robustez.** Los dos cambian mucho de una semana a otra. En la primera mitad de 2022 el `Ridge` es mucho mejor, y desde julio de 2022 lo es LightGBM, que mejora con más datos. El `Ridge` casi no depende de los hiperparámetros y siempre predice algo de más.
+- **Tests estadísticos.** Test de Diebold-Mariano (con la corrección de Harvey, Leybourne y Newbold y la de Holm). Los dos modelos son significativamente mejores que el naïve estacional, pero entre ellos no hay diferencia significativa ni en la validación cruzada (p = 0,94) ni en el test (p = 0,11).
+- **Conclusión.** Nos quedamos con el `Ridge` directo: empata en la validación cruzada, es mejor en el test, es más sencillo y se puede explicar. No es una elección clara, y con más datos habría que volver a compararlo con LightGBM.
+- **Limitaciones.** Sin temperatura, festivos solo nacionales, la variable `navidad` igual para todo el periodo, un test corto y fácil, pocos datos y el sesgo del `Ridge` por la bajada de la demanda.
